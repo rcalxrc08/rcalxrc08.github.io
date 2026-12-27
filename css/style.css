@@ -1,5 +1,5 @@
-/* rcalxrc08.github.io: the same design language as the documentation of the packages (site.css and home.css there):
-   Dark Quant palette, a hero, cards. Dark only. */
+/* rcalxrc08.github.io: the design of the documentation of the packages (site.css and home.css there): the Dark Quant
+   palette, text at about 75 characters a line, links underlined in the text. Dark only. */
 
 :root {
     --bg: #0b1020;
@@ -11,7 +11,7 @@
     --secondary: #00d4aa;
     --accent: #ffb84d;
     --cyan: #38cfff;
-    --link: var(--primary);
+    --link: #8ab4ff;
     --glow: rgba(79, 140, 255, .16);
     --radius: 14px;
     --gap: clamp(16px, 2.4vw, 24px);
@@ -22,7 +22,7 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 
 body {
     margin: 0;
@@ -34,16 +34,20 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-a { color: var(--link); text-decoration: none; }
-a:hover { text-decoration: underline; }
+a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 12px; z-index: 20; padding: 8px 14px; background: var(--bg); }
+.brand, .topbar nav a, .btn, h3 a, h4 a { text-decoration: none; }
+h3 a:hover, h4 a:hover { text-decoration: underline; }
 
 code {
     font-family: var(--mono);
     font-size: .86em;
     padding: 1px 5px;
-    color: var(--accent);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: 5px;
 }
 
@@ -120,33 +124,21 @@ code {
     margin-bottom: 22px;
 }
 
-.eyebrow {
-    display: inline-flex;
-    gap: 8px;
-    margin: 0 0 16px;
-    padding: 4px 14px;
-    font-size: .8rem;
-    font-weight: 650;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 999px;
+.roles {
+    margin: 0 0 18px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text);
 }
 
-.eyebrow b { color: var(--text); font-weight: 650; }
-
 .hero h1 {
-    margin: 0 0 18px;
+    margin: 0 0 8px;
     font-family: var(--mono);
     font-size: clamp(2.4rem, 5vw, 3.6rem);
     font-weight: 780;
     line-height: 1.06;
     letter-spacing: -0.035em;
 }
-
-.hero h1 span { color: var(--primary); }
 
 .lede {
     max-width: 34rem;
@@ -193,7 +185,6 @@ code {
     color: #0b1020;
     background: var(--accent);
     border-color: transparent;
-    box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .btn-primary:hover { border-color: transparent; }
@@ -214,15 +205,6 @@ section {
     padding: clamp(40px, 6vw, 72px) 0 0;
 }
 
-.section-k {
-    margin: 0 0 8px;
-    font-family: var(--mono);
-    font-size: .78rem;
-    font-weight: 700;
-    letter-spacing: .08em;
-    color: var(--primary);
-}
-
 section h2 {
     margin: 0 0 10px;
     padding-top: 26px;
@@ -240,129 +222,107 @@ section h2 {
 
 .section-lead em { color: var(--text); font-style: normal; font-weight: 600; }
 
-/* ---------- Project cards ---------- */
+/* ---------- The packages ---------- */
 
-.grid {
+.choose {
+    width: 100%;
+    max-width: 52rem;
+    margin: 0 0 12px;
+    border-collapse: collapse;
+    font-size: .97rem;
+    line-height: 1.5;
+}
+
+.choose th {
+    padding: 0 16px 8px 0;
+    font-size: .85rem;
+    font-weight: 600;
+    text-align: left;
+    color: var(--muted);
+}
+
+.choose td {
+    padding: 9px 16px 9px 0;
+    vertical-align: top;
+    border-top: 1px solid var(--border);
+}
+
+.choose td:last-child { white-space: nowrap; }
+
+#projects h3 {
+    margin: 48px 0 0;
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+}
+
+.project {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
-    gap: var(--gap);
-}
-
-.card {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    transition: border-color .2s, transform .2s;
-}
-
-.card:hover {
-    border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
-    transform: translateY(-2px);
-}
-
-/* every figure fills the same box: the six home figures have different proportions */
-.card-figure {
-    display: block;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    background: radial-gradient(circle at 60% 30%, var(--glow), transparent 70%), var(--bg);
+    grid-template-columns: 240px minmax(0, 40rem);
+    gap: clamp(20px, 3vw, 36px);
+    padding: 24px 0;
     border-bottom: 1px solid var(--border);
 }
 
-.card-figure img {
+/* every figure fills the same box: the figures have different proportions */
+.project-figure {
+    display: block;
+    align-self: start;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.project-figure img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center;
 }
 
-.card-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    padding: 18px 20px 20px;
-}
+.project-figure img.whole { object-fit: contain; }
 
-.card-head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
-}
-
-.card-head img {
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
-    flex: none;
-}
-
-.card h3 {
+.project h4 {
     margin: 0;
-    font-family: var(--mono);
-    font-size: 1.05rem;
+    font-size: 1.1rem;
     letter-spacing: -0.01em;
 }
 
-.card h3 a { color: var(--text); }
+.project h4 a, .research h3 a { color: var(--text); }
 
-.card .sub {
-    margin: 2px 0 0;
-    font-size: .85rem;
+.project p { margin: 0 0 10px; }
+
+.sub, .project .sub {
+    margin: 2px 0 8px;
+    font-size: .95rem;
     color: var(--muted);
 }
 
-.card p {
-    margin: 0 0 12px;
-    font-size: .93rem;
-    line-height: 1.55;
-}
+.links { display: flex; gap: 20px; font-size: .95rem; }
 
-.card ul.points {
-    margin: 0 0 14px;
-    padding-left: 18px;
-    font-size: .88rem;
-    line-height: 1.5;
+.note {
+    max-width: 40rem;
+    margin: 24px 0 0;
+    font-size: .92rem;
     color: var(--muted);
 }
 
-.card ul.points li { margin-bottom: 4px; }
-.card ul.points b { color: var(--text); font-weight: 600; }
+/* ---------- Mathematics ---------- */
 
-.tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: auto 0 14px;
-    padding: 0;
-    list-style: none;
-}
+.prose { max-width: 40rem; }
+.prose h3 { margin: 32px 0 6px; font-size: 1.2rem; }
+.prose p { margin: 0 0 14px; }
 
-.tags li {
-    padding: 2px 10px;
-    font-size: .74rem;
-    font-weight: 600;
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-}
+math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; font-size: 1.06em; }
 
-.tags li.original {
-    color: var(--accent);
-    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
-}
-
-.card-links {
-    display: flex;
-    gap: 18px;
-    padding-top: 12px;
-    font-size: .9rem;
-    font-weight: 600;
-    border-top: 1px dashed var(--border);
+math[display="block"] {
+    margin: 20px 0 22px;
+    padding: 2px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    text-align: left;
+    font-size: 1.15em;
 }
 
 /* ---------- Original research ---------- */
@@ -370,67 +330,11 @@ section h2 {
 .research {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-    gap: var(--gap);
+    gap: clamp(24px, 4vw, 56px);
 }
 
-.research a {
-    display: block;
-    padding: 20px 22px;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    border-radius: 14px;
-    transition: border-color .15s;
-}
-
-.research a:hover { text-decoration: none; border-color: var(--accent); }
-
-.research .k {
-    font-family: var(--mono);
-    font-size: .72rem;
-    font-weight: 700;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--accent);
-}
-
-.research h3 { margin: 8px 0 6px; font-size: 1.12rem; }
-.research p { margin: 0; font-size: .93rem; color: var(--muted); }
-
-/* ---------- About ---------- */
-
-.about {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: var(--gap);
-    align-items: start;
-}
-
-.about p { margin: 0 0 12px; }
-
-.roles {
-    display: grid;
-    gap: 10px;
-}
-
-.role {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 16px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-}
-
-.role i {
-    display: block;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    flex: none;
-}
+.research h3 { margin: 0; font-size: 1.15rem; }
+.research p { margin: 0; max-width: 34rem; }
 
 /* ---------- Footer ---------- */
 
@@ -445,11 +349,19 @@ footer {
 /* ---------- Narrow screens ---------- */
 
 @media (max-width: 900px) {
-    .hero-grid, .about { grid-template-columns: 1fr; }
+    .hero-grid { grid-template-columns: 1fr; }
     .hero-figure figcaption { text-align: left; }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 640px) {
     body { font-size: 16px; }
-    .topbar nav { gap: 14px; font-size: .85rem; }
+    .topbar nav { gap: 14px; font-size: .88rem; }
+    .project { grid-template-columns: 1fr; }
+    .project-figure { max-width: 320px; }
+    .choose td:last-child { white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
 }
