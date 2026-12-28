@@ -19,6 +19,7 @@
             <nav>
                                 <a href="#projects">Projects</a>
                 <a href="#research">Research</a>
+                <a class="wide-only" href="#mathematics">Maths</a>
                 <a href="https://github.com/rcalxrc08">GitHub</a>
             </nav>
         </div>
@@ -193,6 +194,25 @@
                         </div>
                     </div>
                 </article>
+                <article class="card">
+                    <a class="card-figure" href="https://rcalxrc08.github.io/FinancialChebyshev.jl/"><img src="https://rcalxrc08.github.io/FinancialChebyshev.jl/assets/figures/convergence-dark.svg" style="object-fit: contain" alt="The error of the interpolant falls exponentially with the degree" loading="lazy"></a>
+                    <div class="card-body">
+                        <div class="card-head">
+                            <img src="img/chebyshev-logo.svg" alt="" width="40" height="40" loading="lazy">
+                            <div>
+                                <h3><a href="https://github.com/rcalxrc08/FinancialChebyshev.jl">FinancialChebyshev.jl</a></h3>
+                                <p class="sub">Chebyshev proxies of slow pricers</p>
+                            </div>
+                        </div>
+                        <p>Fits a Chebyshev interpolant of a pricer once, over a box of model parameters and log-moneyness, then prices with the polynomial.</p>
+                        <ul class="points"><li>A Monte Carlo smile of milliseconds becomes one of a few microseconds.</li><li>The degrees are chosen for a tolerance; the error falls exponentially with them.</li><li>Gradients with ForwardDiff, Zygote, Mooncake and Enzyme, for calibrations with a Monte Carlo pricer.</li></ul>
+                        <ul class="tags"><li>Interpolation</li><li>Proxy pricing</li><li>Calibration</li></ul>
+                        <div class="card-links">
+                            <a href="https://rcalxrc08.github.io/FinancialChebyshev.jl/">Documentation →</a>
+                            <a href="https://github.com/rcalxrc08/FinancialChebyshev.jl">Source</a>
+                        </div>
+                    </div>
+                </article>
                 </div>
             </div>
         </section>
@@ -205,6 +225,58 @@
                 <div class="research">
                     <a href="https://rcalxrc08.github.io/VibratoMonteCarlo.jl/vibrato/#Vibrato-Saltando-Montecarlo"><span class="k">Method · Master Thesis, 2017</span><h3>Vibrato Saltando</h3><p>Condition on the time of the last jump instead of a fixed step: after it the process is a Black–Scholes diffusion, and the inner expectation is known in closed form, for any number of time steps. Extended in VibratoMonteCarlo.jl to Variance Gamma and NIG through the subordinator.</p></a>
                     <a href="https://rcalxrc08.github.io/VibratoMonteCarlo.jl/spectral/"><span class="k">Theorem · 2024</span><h3>The Spectral Theorem</h3><p>In Black and Scholes every sensitivity of order <i>n</i> of a European option is a combination of the prices of 2<i>n</i> + 1 contracts, with coefficients independent of the payoff. Its dual in frequency space links the likelihood ratio and the Fourier methods.</p></a>
+                </div>
+            </div>
+        </section>
+
+        <section id="mathematics">
+            <div class="wrap">
+                <p class="section-k">03</p>
+                <h2>The mathematics in short</h2>
+                <p class="section-lead">The packages are different ways of computing one expectation, and of differentiating it.</p>
+                <div class="formulas">
+                    <article class="formula wide">
+                        <p class="k">The problem</p>
+                        <h3>A price is an expectation</h3>
+                        <p>A model gives the law of an asset at a date <math><mi>T</mi></math>, and an option that pays <math><mi mathvariant="normal">Φ</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="false" lspace="0" rspace="0">)</mo></math> is worth its discounted mean:</p>
+                        <div class="pair"><math display="block"><msub><mi>S</mi><mi>T</mi></msub><mo>=</mo><msub><mi>S</mi><mn>0</mn></msub><mspace width="0.17em"/><mi>exp</mi><mrow><mo stretchy="true">(</mo><mrow><mo stretchy="true">(</mo><mi>r</mi><mo>−</mo><mi>d</mi><mo>−</mo><mi>ψ</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mn>1</mn><mo stretchy="false" lspace="0" rspace="0">)</mo><mo stretchy="true">)</mo></mrow><mi>T</mi><mo>+</mo><msub><mi>L</mi><mi>T</mi></msub><mo stretchy="true">)</mo></mrow></math><math display="block"><mi>V</mi><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi><mi>T</mi></mrow></msup><mrow><mi>𝔼</mi><mrow><mo stretchy="true">[</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="false" lspace="0" rspace="0">)</mo><mo stretchy="true">]</mo></mrow></mrow></math></div>
+                        <p><math><mi>L</mi></math> is a process with independent increments and <math><mi>ψ</mi></math> its exponent, <math><mrow><mi>𝔼</mi><mrow><mo stretchy="true">[</mo><msup><mi>e</mi><mrow><mi>u</mi><msub><mi>L</mi><mi>T</mi></msub></mrow></msup><mo stretchy="true">]</mo></mrow></mrow><mo>=</mo><msup><mi>e</mi><mrow><mi>T</mi><mi>ψ</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>u</mi><mo stretchy="false" lspace="0" rspace="0">)</mo></mrow></msup></math>; the term <math><mi>ψ</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mn>1</mn><mo stretchy="false" lspace="0" rspace="0">)</mo></math> makes the discounted asset, with its dividends, a martingale. Black &amp; Scholes has <math><mi>ψ</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>u</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><msup><mi>u</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn></math>; Merton, Kou, Variance Gamma and NIG differ only in <math><mi>ψ</mi></math>.</p>
+                    </article>
+                    <article class="formula">
+                        <p class="k">Monte Carlo</p>
+                        <h3>By simulation</h3>
+                        <p>Draw <math><mi>N</mi></math> copies of the asset and average the payoff:</p>
+                        <math display="block"><msub><mi>V</mi><mi>N</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi><mi>T</mi></mrow></msup><mi>N</mi></mfrac><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi mathvariant="normal">Φ</mi><mrow><mo stretchy="true">(</mo><msubsup><mi>S</mi><mi>T</mi><mrow><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>j</mi><mo stretchy="false" lspace="0" rspace="0">)</mo></mrow></msubsup><mo stretchy="true">)</mo></mrow></math>
+                        <p>It works for any payoff, also one that depends on the whole path. The error falls slowly, whatever the dimension:</p>
+                        <math display="block"><mi>sd</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><msub><mi>V</mi><mi>N</mi></msub><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi><mi>T</mi></mrow></msup><mi>sd</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="false" lspace="0" rspace="0">)</mo><mo stretchy="false" lspace="0" rspace="0">)</mo></mrow><msqrt><mi>N</mi></msqrt></mfrac></math>
+                        <p>Antithetic paths make it smaller, Sobol sequences make it fall faster.</p>
+                        <div class="card-links"><a href="https://rcalxrc08.github.io/FinancialMonteCarlo.jl/stable/">FinancialMonteCarlo.jl →</a></div>
+                    </article>
+                    <article class="formula">
+                        <p class="k">Fourier</p>
+                        <h3>By one integral</h3>
+                        <p>For a European option only the law of <math><msub><mi>S</mi><mi>T</mi></msub></math> matters, and the model gives its Fourier transform. With the forward <math><mi>F</mi><mo>=</mo><msub><mi>S</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>r</mi><mo>−</mo><mi>d</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mi>T</mi></mrow></msup></math>, the characteristic function <math><mi>φ</mi></math> of <math><mi>log</mi><mo>⁡</mo><mo stretchy="false" lspace="0" rspace="0">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo>/</mo><mi>F</mi><mo stretchy="false" lspace="0" rspace="0">)</mo></math> and <math><mi>k</mi><mo>=</mo><mi>log</mi><mo>⁡</mo><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>F</mi><mo>/</mo><mi>K</mi><mo stretchy="false" lspace="0" rspace="0">)</mo></math>, a call is (Lewis, 2001):</p>
+                        <math display="block"><mi>C</mi><mo>=</mo><msub><mi>S</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><mo>−</mo><mi>d</mi><mi>T</mi></mrow></msup><mo>−</mo><mfrac><mrow><msqrt><mrow><msub><mi>S</mi><mn>0</mn></msub><mi>K</mi></mrow></msqrt><msup><mi>e</mi><mrow><mo>−</mo><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>r</mi><mo>+</mo><mi>d</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mi>T</mi><mo>/</mo><mn>2</mn></mrow></msup></mrow><mi>π</mi></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><mi>Re</mi><mrow><mo stretchy="true">[</mo><msup><mi>e</mi><mrow><mi>i</mi><mi>u</mi><mi>k</mi></mrow></msup><mi>φ</mi><mrow><mo stretchy="true">(</mo><mi>u</mi><mo>−</mo><mfrac><mi>i</mi><mn>2</mn></mfrac><mo stretchy="true">)</mo></mrow><mo stretchy="true">]</mo></mrow><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><msup><mi>u</mi><mn>2</mn></msup><mo>+</mo><mfrac><mn>1</mn><mn>4</mn></mfrac></mrow></mfrac></math>
+                        <p>The integrand is analytic around the real line, so the trapezoidal rule converges exponentially, for a whole smile at once.</p>
+                        <div class="card-links"><a href="https://rcalxrc08.github.io/FinancialFFT.jl/methods/">FinancialFFT.jl →</a></div>
+                    </article>
+                    <article class="formula">
+                        <p class="k">Greeks</p>
+                        <h3>The derivatives of a simulated price</h3>
+                        <p>A binary option jumps at the strike, and its payoff has no useful derivative path by path. The likelihood ratio moves the derivative to the density <math><msub><mi>f</mi><mi>θ</mi></msub></math> of <math><msub><mi>S</mi><mi>T</mi></msub></math>:</p>
+                        <math display="block"><msub><mo>∂</mo><mi>θ</mi></msub><mrow><mi>𝔼</mi><mrow><mo stretchy="true">[</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="false" lspace="0" rspace="0">)</mo><mo stretchy="true">]</mo></mrow></mrow><mo>=</mo><mrow><mi>𝔼</mi><mrow><mo stretchy="true">[</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="false" lspace="0" rspace="0">)</mo><mspace width="0.2em"/><msub><mo>∂</mo><mi>θ</mi></msub><mi>log</mi><mo>⁡</mo><mspace width="0.17em"/><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" lspace="0" rspace="0">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="false" lspace="0" rspace="0">)</mo><mo stretchy="true">]</mo></mrow></mrow></math>
+                        <p>The payoff is never differentiated, so the formula holds for every payoff and every order. Its variance grows as the time step shrinks: Vibrato uses it on the last step only, given the path before it.</p>
+                        <div class="card-links"><a href="https://rcalxrc08.github.io/VibratoMonteCarlo.jl/methods/">VibratoMonteCarlo.jl →</a></div>
+                    </article>
+                    <article class="formula">
+                        <p class="k">Calibration</p>
+                        <h3>The derivatives of the parameters</h3>
+                        <p>The calibrated parameters <math><msup><mi>p</mi><mo>∗</mo></msup></math> minimize a loss <math><mi>L</mi></math> on the quotes <math><mi>v</mi></math>:</p>
+                        <math display="block"><msup><mi>p</mi><mo>∗</mo></msup><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>v</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>=</mo><munder><mi>arg min</mi><mi>p</mi></munder><mspace width="0.3em"/><mi>L</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>p</mi><mo>,</mo><mi>v</mi><mo stretchy="false" lspace="0" rspace="0">)</mo></math>
+                        <p>At the minimum the gradient is zero, and the implicit function theorem gives how the parameters move with the quotes, without differentiating the optimizer:</p>
+                        <math display="block"><mfrac><mrow><mo>∂</mo><msup><mi>p</mi><mo>∗</mo></msup></mrow><mrow><mo>∂</mo><mi>v</mi></mrow></mfrac><mo>=</mo><mo>−</mo><msup><mrow><mo stretchy="true">(</mo><msubsup><mo>∇</mo><mrow><mi>p</mi><mi>p</mi></mrow><mn>2</mn></msubsup><mi>L</mi><mo stretchy="true">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msubsup><mo>∇</mo><mrow><mi>p</mi><mi>v</mi></mrow><mn>2</mn></msubsup><mi>L</mi></math>
+                        <div class="card-links"><a href="https://rcalxrc08.github.io/FinancialCalibrator.jl/calibration/">FinancialCalibrator.jl →</a></div>
+                    </article>
                 </div>
             </div>
         </section>
