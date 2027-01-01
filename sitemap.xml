@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://rcalxrc08.github.io/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://rcalxrc08.github.io/FinancialToolbox.jl/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://rcalxrc08.github.io/FinancialToolbox.jl/pricing/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://rcalxrc08.github.io/FinancialToolbox.jl/barriers/</loc><lastmod>2026-12-28</lastmod></url>
@@ -56,17 +56,29 @@
   <url><loc>https://rcalxrc08.github.io/VibratoMonteCarlo.jl/american/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://rcalxrc08.github.io/VibratoMonteCarlo.jl/api/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://rcalxrc08.github.io/VibratoMonteCarlo.jl/references/</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/calibration/</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/backends/</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/exotics/</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/api/</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/comparison/</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/references/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://rcalxrc08.github.io/PatternVectors.jl/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://rcalxrc08.github.io/PatternVectors.jl/usage/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://rcalxrc08.github.io/PatternVectors.jl/ad/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://rcalxrc08.github.io/PatternVectors.jl/performance/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://rcalxrc08.github.io/PatternVectors.jl/theory/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://rcalxrc08.github.io/PatternVectors.jl/api/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialClosedForms.jl/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialClosedForms.jl/models/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialClosedForms.jl/mixture/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialClosedForms.jl/adding_a_model/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialClosedForms.jl/performance/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialClosedForms.jl/api/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/tutorial/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/quotes/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/methods/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/calibration/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/exotics/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/backends/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/gpu/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/migration/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/mathematics/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/api/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/comparison/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://rcalxrc08.github.io/FinancialCalibrator.jl/references/</loc><lastmod>2027-01-01</lastmod></url>
 </urlset>

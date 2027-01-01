@@ -1,51 +1,124 @@
-# Draws img/ridges.svg, the figure of the home page: mountain ridges whose profiles are Brownian paths (seeded), and a
-# climbing route to the highest summit. Run: python img/ridges.py
-import math, os, random
+# Draws the wall of the home page and writes it into index.html, between the comments "wall" and "/wall".
+# The ridges are Brownian paths added to the outline of a mountain, and the routes are Brownian bridges: random paths
+# with a fixed start and a fixed end. The short strokes are the shadow of the rock, longer where the ridge is steeper.
+# The colours come from css/style.css. Run: python img/ridges.py
+import math, os, random, re
 
-W, H, N = 960, 640, 240
-random.seed(2017)
-layers = [("#16204a", 0.30, 360, 150, 0.9), ("#1d2f6b", 0.42, 430, 190, 1.0), ("#27458f", 0.58, 500, 240, 1.15), ("#2f5fc0", 0.78, 580, 300, 1.3)]
-paths = []
-for k, (color, light, base, amp, vol) in enumerate(layers):
-    x0 = random.uniform(0.25, 0.75)
+W, H = 720, 950
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def brownian(n, rng):
     w = [0.0]
-    for _ in range(N):
-        w.append(w[-1] + random.gauss(0, 1) * vol / math.sqrt(N) * 3.2)
-    pts = []
-    for i in range(N + 1):
-        x = i / N
-        envelope = math.exp(-((x - x0) ** 2) / (2 * 0.16 ** 2))
-        y = base - amp * envelope - 38 * (w[i] - w[0]) / 3 + (k * 18)
-        pts.append((x * W, y))
-    paths.append((color, pts))
-front = paths[-1][1]
-summit = min(front, key=lambda p: p[1])
-out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="Mountain ridges drawn from Brownian paths, with a climbing route to the summit">',
-       '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8cff" stop-opacity="0.18"/><stop offset="1" stop-color="#0b1020" stop-opacity="0"/></linearGradient>',
-       '<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.75" stop-color="#0b1020" stop-opacity="0"/><stop offset="1" stop-color="#0b1020" stop-opacity="1"/></linearGradient></defs>',
-       f'<rect width="{W}" height="{H}" fill="url(#sky)"/>']
-for i in range(70):
-    x, y, r = random.uniform(0, W), random.uniform(0, 260), random.choice([0.8, 1, 1.2, 1.6])
-    out.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="#f5f7fa" opacity="{random.uniform(0.2, 0.7):.2f}"/>')
-for color, pts in paths:
-    d = "M0," + str(H) + " " + " ".join(f"L{x:.1f},{y:.1f}" for x, y in pts) + f" L{W},{H} Z"
-    out.append(f'<path d="{d}" fill="{color}"/>')
-    ridge = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-    out.append(f'<polyline points="{ridge}" fill="none" stroke="#38cfff" stroke-opacity="0.35" stroke-width="1.2"/>')
-# the route: from the foot to the summit along the front ridge, zigzagging a little below it
-i_s = front.index(summit)
-start = max(0, i_s - 70)
-route = []
-for j, i in enumerate(range(start, i_s + 1, 3)):
-    x, y = front[i]
-    route.append((x, y + 26 * (1 - (i - start) / max(1, i_s - start)) + (6 if j % 2 else -2)))
-route.append(summit)
-out.append('<polyline points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in route) + '" fill="none" stroke="#ffb84d" stroke-width="2.4" stroke-dasharray="2 7" stroke-linecap="round"/>')
-for x, y in route[:-1:6]:
-    out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="#ffb84d"/>')
-sx, sy = summit
-out.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="6" fill="#ffb84d" stroke="#0b1020" stroke-width="2"/>')
-out.append(f'<path d="M{sx:.1f},{sy - 6:.1f} V{sy - 34:.1f} L{sx + 18:.1f},{sy - 28:.1f} L{sx:.1f},{sy - 22:.1f}" fill="#00d4aa" stroke="#00d4aa" stroke-width="1.6" stroke-linejoin="round"/>')
-out.append(f'<rect width="{W}" height="{H}" fill="url(#fade)"/>')
-out.append("</svg>")
-open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ridges.svg"), "w", encoding="utf-8").write("\n".join(out))
+    for _ in range(n):
+        w.append(w[-1] + rng.gauss(0, 1) / math.sqrt(n))
+    return w
+
+
+def bridge(n, rng):
+    w = brownian(n, rng)
+    return [x - w[-1] * i / n for i, x in enumerate(w)]
+
+
+def outline(knots, step=2.0):
+    """Points along the outline, one for each step, with the direction of the noise: up where it is flat, across where it is steep."""
+    out = []
+    for (x0, y0), (x1, y1) in zip(knots, knots[1:]):
+        length = math.hypot(x1 - x0, y1 - y0)
+        steep = abs(y1 - y0) > 2 * abs(x1 - x0)
+        n = max(1, int((length if steep else x1 - x0) / step))
+        out += [(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, steep) for i in range(n)]
+    return out + [(*knots[-1], False)]
+
+
+def path(points, close=""):
+    return "M" + "L".join(f"{x:.0f} {y:.1f}".replace(".0", "") for x, y in points) + close
+
+
+# from the back to the front: the knots of the outline, the size of the noise, the class, the seed. They go past the
+# right side of the drawing, which the page cuts where the window ends.
+RIDGES = [
+    ([(0, 930), (10, 620), (60, 400), (150, 250), (330, 92), (430, 60), (560, 190), (720, 300), (1100, 420)], 62, "far", 1),
+    ([(28, 930), (44, 640), (70, 440), (130, 376), (250, 262), (380, 196), (520, 250), (640, 372), (720, 400), (1100, 560)], 60, "face", 5),
+    ([(34, 930), (56, 660), (110, 540), (260, 560), (420, 640), (560, 560), (720, 500), (1100, 620)], 50, "face", 8),
+    ([(500, 926), (530, 840), (575, 768), (640, 742), (700, 770), (745, 850), (765, 926)], 20, "face", 12),
+    ([(0, 926), (240, 908), (460, 925), (720, 905), (1100, 915)], 16, "ground", 6),
+]
+
+
+TOPS = []  # the points of each ridge, where the routes end
+
+
+def draw_ridges():
+    out = []
+    for knots, size, name, seed in RIDGES:
+        rng = random.Random(seed)
+        line = outline(knots)
+        n = len(line) - 1
+        points = [(x - 0.35 * size * w, y + 0.5 * size * w) if steep else (x, y + size * w) for (x, y, steep), w in zip(line, bridge(n, rng))]
+        TOPS.append(points)
+        out.append(f'<path class="{name}" d="{path([(points[0][0], H)] + points + [(points[-1][0], H)], "Z")}"/>')
+        if name == "ground":
+            continue
+        # the shadow: strokes that go down to the right, where the ridge falls to the right
+        strokes = []
+        for i in range(4, n - 4, 2):
+            fall = (points[i + 4][1] - points[i - 4][1]) / 16
+            length = 10 + 62 * max(0.0, min(1.6, fall)) * rng.uniform(0.5, 1.15)
+            if fall < 0.05:
+                if rng.random() < 0.55:
+                    continue
+                length = rng.uniform(4, 12)
+            x, y = points[i]
+            if line[i][2]:
+                continue
+            strokes.append(f"M{x:.0f} {y + 3:.0f}l{length * 0.3:.0f} {length:.0f}")
+        out.append(f'<path class="shade" d="{"".join(strokes)}"/>')
+        out.append(f'<path class="edge" d="{path(points)}"/>')
+    return out
+
+
+# the routes: number, id of the project, start, end, seed. An end (x, ridge) is the point
+# of that ridge. Those of the packages that add methods to `pricer` start
+# from the ledge with its name, at the end of the route of FinancialMonteCarlo.jl
+LEDGE = (372, 610)
+ROUTES = [
+    (1, "toolbox", (118, 925), (92, 1), 3),
+    (2, "montecarlo", (352, 932), LEDGE, 11),
+    (3, "fft", LEDGE, (222, 1), 21),
+    (4, "closedforms", LEDGE, (305, 1), 15),
+    (5, "vibrato", LEDGE, (424, 0), 8),
+    (6, "calibrator", LEDGE, (505, 1), 31),
+    (7, "chebyshev", LEDGE, (622, 1), 24),
+    (8, "pattern", (592, 912), (640, 3), 9),
+]
+NAMES = {"toolbox": "FinancialToolbox.jl", "montecarlo": "FinancialMonteCarlo.jl", "fft": "FinancialFFT.jl",
+         "closedforms": "FinancialClosedForms.jl", "vibrato": "VibratoMonteCarlo.jl",
+         "calibrator": "FinancialCalibrator.jl", "chebyshev": "FinancialChebyshev.jl", "pattern": "PatternVectors.jl"}
+
+
+def draw_routes():
+    out = []
+    for number, key, (x0, y0), (x1, y1), seed in ROUTES:
+        if y1 < len(TOPS):
+            x1, y1 = (round(c) for c in min(TOPS[y1], key=lambda p: abs(p[0] - x1)))
+        steps = max(14, int(math.hypot(x1 - x0, y1 - y0) / 11))
+        b = bridge(steps, random.Random(seed))
+        size = 0.13 * math.hypot(x1 - x0, y1 - y0)
+        points = [(x0 + (x1 - x0) * i / steps + size * b[i], y0 + (y1 - y0) * i / steps) for i in range(steps + 1)]
+        d = path(points)
+        out.append(f'<a href="#{key}" class="route r-{key}" aria-label="Route {number}: {NAMES[key]}">'
+                   f'<path class="hit" d="{d}"/><path class="halo" d="{d}"/><path class="rope" d="{d}"/>'
+                   f'<circle cx="{x1}" cy="{y1}" r="17"/><text x="{x1}" y="{y1 + 7}">{number}</text></a>')
+    x, y = LEDGE
+    out.append(f'<g class="ledge"><rect x="{x - 46}" y="{y - 17}" width="92" height="34"/><text x="{x}" y="{y + 7}">pricer</text></g>')
+    return out
+
+
+if __name__ == "__main__":
+    svg = [f'<svg class="wall" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMax meet" role="group" aria-label="A mountain with eight numbered climbing routes, one for each package. Routes 3 to 7 start where route 2 ends, at a ledge with the name pricer.">',
+           *draw_ridges(), *draw_routes(), "</svg>"]
+    page = os.path.join(HERE, "..", "index.html")
+    text = open(page, encoding="utf-8").read()
+    text = re.sub(r"(<!-- wall -->).*?(<!-- /wall -->)", lambda m: m[1] + "\n" + "\n".join(svg) + "\n" + m[2], text, flags=re.S)
+    open(page, "w", encoding="utf-8", newline="\n").write(text)
