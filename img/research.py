@@ -9,39 +9,46 @@ def line(points):
     return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in points)
 
 
+# the paths of the figure: class of the colour, seed, and the jumps (date: size)
+PATHS = [("one", 7, {96: 1.15, 158: 0.6}), ("two", 12, {70: -0.9, 206: 1.1}), ("three", 5, {120: -1.2, 236: -0.75})]
+
+
 def saltando():
-    """A jump diffusion: Brownian motion and two jumps, the paths it can take after the last one, and their law at T."""
-    w, h, n = 560, 380, 300
-    left, right, scale, middle = 10, 430, 62, 190
-    rng = random.Random(7)
-    sigma, jumps = 1.0, {96: 1.15, 186: -1.75}
+    """Three paths of a jump diffusion, with what each one can do after its last jump, and the law of its end."""
+    w, h, n = 560, 390, 300
+    left, right, scale, middle = 10, 420, 45, 190
+    sigma = 1.0
     step = sigma / math.sqrt(n)
     px = lambda i: left + (right - left) * i / n
     py = lambda x: middle - scale * x
-    out, x, piece = [], 0.0, [(px(0), py(0.0))]
-    for i in range(1, max(jumps) + 1):
-        x += step * rng.gauss(0, 1)
-        piece.append((px(i), py(x)))
-        if i in jumps:
-            out.append(f'<path class="walk" d="{line(piece)}"/>')
-            out.append(f'<path class="jump" d="{line([(px(i), py(x)), (px(i), py(x + jumps[i]))])}"/>')
-            x += jumps[i]
-            piece = [(px(i), py(x))]
-    last = max(jumps)
-    for _ in range(26):
-        y, points = x, [(px(last), py(x))]
-        for i in range(last + 1, n + 1):
-            y += step * rng.gauss(0, 1)
-            if i % 2 == 0:
-                points.append((px(i), py(y)))
-        out.append(f'<path class="maybe" d="{line(points)}"/>')
-    s = sigma * math.sqrt((n - last) / n)
-    bell = [(right + 100 * math.exp(-0.5 * (z / 20) ** 2), py(x + s * z / 20)) for z in range(-64, 65, 2)]
-    head = [f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="A path with two jumps. After the last jump many continuations are drawn, and at the end their bell-shaped law.">',
-            f'<path class="axis" d="M{right} 20V{h - 40}M{px(last):.1f} 20V{h - 40}"/>']
-    tail = [f'<path class="bell" d="{line(bell)}Z"/>', f'<circle class="mark" cx="{px(last):.1f}" cy="{py(x):.1f}" r="6"/>',
-            f'<text class="mid" x="{px(last):.0f}" y="{h - 14}">last jump</text><text class="mid" x="{right}" y="{h - 14}">maturity</text>', "</svg>"]
-    return head + out + tail
+    fans, walks, bells = [], [], []
+    for name, seed, jumps in PATHS:
+        rng = random.Random(seed)
+        x, piece = 0.0, [(px(0), py(0.0))]
+        last = max(jumps)
+        for i in range(1, last + 1):
+            x += step * rng.gauss(0, 1)
+            piece.append((px(i), py(x)))
+            if i in jumps:
+                walks.append(f'<path class="walk {name}" d="{line(piece)}"/>')
+                walks.append(f'<path class="jump {name}" d="{line([(px(i), py(x)), (px(i), py(x + jumps[i]))])}"/>')
+                x += jumps[i]
+                piece = [(px(i), py(x))]
+        for _ in range(16):
+            y, points = x, [(px(last), py(x))]
+            for i in range(last + 1, n + 1):
+                y += step * rng.gauss(0, 1)
+                if i % 2 == 0:
+                    points.append((px(i), py(y)))
+            fans.append(f'<path class="maybe {name}" d="{line(points)}"/>')
+        walks.append(f'<circle class="mark {name}" cx="{px(last):.1f}" cy="{py(x):.1f}" r="6"/>')
+        # the density at maturity: narrower and higher when the last jump is later
+        s = sigma * math.sqrt((n - last) / n)
+        bell = [(right + 58 / s * math.exp(-0.5 * (z / 20) ** 2), py(x + s * z / 20)) for z in range(-58, 59, 2)]
+        bells.append(f'<path class="bell {name}" d="{line(bell)}Z"/>')
+    head = [f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="Three paths with jumps, in three colours. After the last jump of each one many continuations are drawn, and at maturity their bell-shaped law: three bells with different centres and widths.">',
+            f'<path class="axis" d="M{right} 12V{h - 36}"/>']
+    return head + fans + walks + bells + [f'<text class="mid" x="{right}" y="{h - 12}">maturity</text>', "</svg>"]
 
 
 def spectral():

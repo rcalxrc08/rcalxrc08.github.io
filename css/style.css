@@ -16,6 +16,8 @@
     --line: #a9b8ab;
     --rope: #b00f52;
     --on-rope: #ffffff;
+    --moss: #4b7a10;
+    --dusk: #4b4fb5;
     --serif: "STIX Two Text", "STIX Two Math", Charter, Georgia, serif;
     --sign: "Overpass", "Helvetica Neue", Arial, sans-serif;
     --mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
@@ -31,6 +33,8 @@
         --line: #47574e;
         --rope: #ff86b2;
         --on-rope: #2b0716;
+        --moss: #a5d060;
+        --dusk: #aeb1ff;
     }
 }
 
@@ -234,11 +238,9 @@ pre i { color: var(--quiet); font-style: normal; }
 .rope { stroke: var(--rope); stroke-width: 3.6; }
 .hit { stroke: transparent; stroke-width: 30; }
 .route circle { fill: var(--rock); stroke: var(--rope); stroke-width: 3; }
-.route text, .ledge text { font: 800 20px/1 var(--sign); text-anchor: middle; }
+.route text { font: 800 20px/1 var(--sign); text-anchor: middle; }
 .route text { fill: var(--rope); }
 .route:focus-visible { outline: none; }
-.ledge rect { fill: var(--rope); }
-.ledge text { font: 600 18px/1 var(--mono); fill: var(--on-rope); }
 
 /* the route and its text point to each other */
 .route:is(:hover, :focus-visible) .rope,
@@ -305,11 +307,14 @@ sub, sup { font-size: .68em; line-height: 0; }
 .result figcaption { margin-top: .8rem; font-size: 1rem; font-style: italic; line-height: 1.4; color: var(--quiet); }
 
 .axis { fill: none; stroke: var(--line); stroke-width: 1.5; }
-.walk { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
-.jump { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 2 5; }
-.maybe { fill: none; stroke: var(--rope); stroke-width: 1; opacity: .4; }
-.bell { fill: var(--rope); fill-opacity: .16; stroke: var(--rope); stroke-width: 2.5; }
-.mark { fill: var(--rope); }
+.one { --path: var(--rope); }
+.two { --path: var(--moss); }
+.three { --path: var(--dusk); }
+.walk { fill: none; stroke: var(--path); stroke-width: 2.4; stroke-linejoin: round; }
+.jump { fill: none; stroke: var(--path); stroke-width: 1.8; stroke-dasharray: 2 5; }
+.maybe { fill: none; stroke: var(--path); stroke-width: 1; opacity: .3; }
+.bell { fill: var(--path); fill-opacity: .16; stroke: var(--path); stroke-width: 2.5; }
+.mark { fill: var(--path); stroke: var(--paper); stroke-width: 2; }
 .hold { fill: var(--rope); }
 .result text { font: 600 16px/1 var(--sign); fill: var(--ink); }
 .result text.end { text-anchor: end; }

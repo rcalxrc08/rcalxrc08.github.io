@@ -78,45 +78,66 @@ def draw_ridges():
     return out
 
 
-# the routes: number, id of the project, start, end, seed. An end (x, ridge) is the point
-# of that ridge. Those of the packages that add methods to `pricer` start
-# from the ledge with its name, at the end of the route of FinancialMonteCarlo.jl
+# the routes: number, id of the project, start, end, seed. An end (x, ridge) is the point of that ridge. Those of the
+# packages that add methods to `pricer` start from the ledge, at the end of the route of FinancialMonteCarlo.jl
 LEDGE = (372, 610)
 ROUTES = [
-    (1, "toolbox", (118, 925), (92, 1), 3),
+    (1, "toolbox", (118, 925), (70, 1), 3),
     (2, "montecarlo", (352, 932), LEDGE, 11),
-    (3, "fft", LEDGE, (222, 1), 21),
-    (4, "closedforms", LEDGE, (305, 1), 15),
-    (5, "vibrato", LEDGE, (424, 0), 8),
-    (6, "calibrator", LEDGE, (505, 1), 31),
-    (7, "chebyshev", LEDGE, (622, 1), 24),
-    (8, "pattern", (592, 912), (640, 3), 9),
+    (3, "fft", LEDGE, (268, 1), 2),
+    (4, "vibrato", LEDGE, (424, 0), 55),
+    (5, "calibrator", LEDGE, (530, 1), 303),
+    (6, "pattern", (592, 912), (640, 3), 9),
+    (8, "chebyshev", LEDGE, (640, 1), 49),
 ]
+# FinancialClosedForms.jl uses both FinancialToolbox.jl and FinancialMonteCarlo.jl: its route leaves route 1 at the
+# height LEAVE, meets the line that comes from the ledge at MEET, and goes up alone
+LEAVE, MEET, TOP = 655, (172, 505), (168, 1)
 NAMES = {"toolbox": "FinancialToolbox.jl", "montecarlo": "FinancialMonteCarlo.jl", "fft": "FinancialFFT.jl",
          "closedforms": "FinancialClosedForms.jl", "vibrato": "VibratoMonteCarlo.jl",
          "calibrator": "FinancialCalibrator.jl", "chebyshev": "FinancialChebyshev.jl", "pattern": "PatternVectors.jl"}
 
 
+def top(x, ridge):
+    return tuple(round(c) for c in min(TOPS[ridge], key=lambda p: abs(p[0] - x)))
+
+
+def wander(start, end, seed, size=0.13, step=11):
+    """A Brownian bridge from `start` to `end`."""
+    (x0, y0), (x1, y1) = start, end
+    length = math.hypot(x1 - x0, y1 - y0)
+    steps = max(10, int(length / step))
+    b, a = bridge(steps, random.Random(seed)), bridge(steps, random.Random(seed + 100))
+    flat = abs(y1 - y0) < abs(x1 - x0)  # a flat line wanders up and down, a steep one left and right
+    return [(x0 + (x1 - x0) * i / steps + (0 if flat else size * length * b[i]),
+             y0 + (y1 - y0) * i / steps + (size * length * b[i] if flat else 0)) for i in range(steps + 1)]
+
+
+def route(number, key, d, end):
+    (x, y) = end
+    return (f'<a href="#{key}" class="route r-{key}" aria-label="Route {number}: {NAMES[key]}">'
+            f'<path class="hit" d="{d}"/><path class="rope" d="{d}"/>'
+            f'<circle cx="{x}" cy="{y}" r="17"/><text x="{x}" y="{y + 7}">{number}</text></a>')
+
+
 def draw_routes():
-    out = []
-    for number, key, (x0, y0), (x1, y1), seed in ROUTES:
-        if y1 < len(TOPS):
-            x1, y1 = (round(c) for c in min(TOPS[y1], key=lambda p: abs(p[0] - x1)))
-        steps = max(14, int(math.hypot(x1 - x0, y1 - y0) / 11))
-        b = bridge(steps, random.Random(seed))
-        size = 0.13 * math.hypot(x1 - x0, y1 - y0)
-        points = [(x0 + (x1 - x0) * i / steps + size * b[i], y0 + (y1 - y0) * i / steps) for i in range(steps + 1)]
-        d = path(points)
-        out.append(f'<a href="#{key}" class="route r-{key}" aria-label="Route {number}: {NAMES[key]}">'
-                   f'<path class="hit" d="{d}"/><path class="halo" d="{d}"/><path class="rope" d="{d}"/>'
-                   f'<circle cx="{x1}" cy="{y1}" r="17"/><text x="{x1}" y="{y1 + 7}">{number}</text></a>')
-    x, y = LEDGE
-    out.append(f'<g class="ledge"><rect x="{x - 46}" y="{y - 17}" width="92" height="34"/><text x="{x}" y="{y + 7}">pricer</text></g>')
-    return out
+    lines, ends = {}, {}
+    for number, key, start, end, seed in ROUTES:
+        ends[key] = top(*end) if end[1] < len(TOPS) else end
+        lines[key] = wander(start, ends[key], seed)
+    d = {key: path(points) for key, points in lines.items()}
+    shared = [p for p in lines["toolbox"] if p[1] >= LEAVE]
+    ends["closedforms"] = top(*TOP)
+    d["closedforms"] = (path(shared + wander(shared[-1], MEET, 4)[1:] + wander(MEET, ends["closedforms"], 15)[1:])
+                        + path(wander(LEDGE, MEET, 6)))
+    numbers = {"closedforms": 7, **{key: number for number, key, *_ in ROUTES}}
+    # the outlines first, so that the routes join where they meet. Route 2 is the last: its number is the ledge.
+    order = sorted(d, key=lambda key: (key == "montecarlo", key != "closedforms", numbers[key]))
+    return [f'<path class="halo" d="{"".join(d.values())}"/>'] + [route(numbers[key], key, d[key], ends[key]) for key in order]
 
 
 if __name__ == "__main__":
-    svg = [f'<svg class="wall" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMax meet" role="group" aria-label="A mountain with eight numbered climbing routes, one for each package. Routes 3 to 7 start where route 2 ends, at a ledge with the name pricer.">',
+    svg = [f'<svg class="wall" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMax meet" role="group" aria-label="A mountain with eight numbered climbing routes, one for each package. Routes 3, 4, 5, 7 and 8 start from the ledge where route 2 ends. Route 7 also shares the first part of route 1.">',
            *draw_ridges(), *draw_routes(), "</svg>"]
     page = os.path.join(HERE, "..", "index.html")
     text = open(page, encoding="utf-8").read()
