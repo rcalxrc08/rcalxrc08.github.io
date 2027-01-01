@@ -73,12 +73,16 @@
                     <p>FinancialMonteCarlo.jl has the models, the payoffs and one function that prices them,
                         <code>pricer</code>. Five packages start there. Three of them add a method, and the rest of the
                         call stays the same:</p>
-                    <pre tabindex="0"><code>pricer(model, und, rate, <b>mc</b>, call)                 <i># 2: 4.54</i>
-pricer(model, und, rate, <b>CosMethod(1e-6)</b>, call)    <i># 3: 4.56</i>
-pricer(model, und, rate, <b>AnalyticMethod()</b>, call)   <i># 4: 4.56</i>
-pricer(model, und, rate, <b>Vibrato(mc, inner)</b>, call) <i># 5: 4.54</i></code></pre>
+                    <pre tabindex="0"><code>method = <b>mc</b>                  <i># 2: 4.54</i>
+method = <b>CosMethod(1e-6)</b>     <i># 3: 4.56</i>
+method = <b>AnalyticMethod()</b>    <i># 4: 4.56</i>
+method = <b>Vibrato(mc, inner)</b>  <i># 5: 4.54</i>
+pricer(model, und, rate, method, call)</code></pre>
                     <p>The prices are those of a call in Black &amp; Scholes. The two simulations, on 100,000 paths, are
                         close to the formula.</p>
+                    <p>All these prices can be differentiated in their inputs, with automatic differentiation. That is
+                        what the packages have in common. Some derivatives of a simulation need the methods of
+                        route 5.</p>
                     <article id="fft">
                         <h4><span class="n">3</span><a href="https://rcalxrc08.github.io/FinancialFFT.jl/">FinancialFFT.jl</a></h4>
                         <p class="use">European options in Heston and Lévy models, by Fourier methods.</p>

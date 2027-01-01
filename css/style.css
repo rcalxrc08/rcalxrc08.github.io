@@ -336,6 +336,8 @@ footer p { justify-self: end; width: 100%; max-width: 39rem; margin: 0; padding:
     .result figure { margin-top: 2rem; padding: 0 1.25rem; }
     .topo { overflow: hidden; }
     .topo figcaption { padding: .6rem 1.25rem 0; }
+    pre { padding-left: .8rem; }
+    pre code { font-size: .8125rem; }
     .formula { font-size: 1.3rem; }
     footer { display: block; max-width: 42rem; }
     footer p { max-width: none; padding: 0 1.25rem; }
